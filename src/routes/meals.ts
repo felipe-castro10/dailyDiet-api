@@ -61,7 +61,12 @@ export async function mealsRoutes(app: FastifyInstance) {
       if (!userID) {
         return reply.status(404).send('Session not created')
       }
+
       const meals = await knex('meals').where('userID', userID)
+
+      if (!meals.length) {
+        return reply.status(404).send('Meals not found!')
+      }
 
       return { meals }
     },
@@ -151,9 +156,74 @@ export async function mealsRoutes(app: FastifyInstance) {
 
       const { id } = idMealParamsSchema.parse(request.params)
 
-      await knex('snacks').where({ id }).delete()
+      await knex('meals').where({ id }).delete()
 
       reply.status(204).send()
+    },
+  )
+
+  // get metrics user
+  app.get(
+    '/metrics',
+    {
+      preHandler: [checkUserIdExists],
+    },
+    async (request, reply) => {
+      // eslint-disable-next-line
+    let userID = request.cookies.userId
+      // eslint-enable-next-line
+      const meals = await knex('meals').where({ userID }).orderBy('date', 'asc')
+
+      if (!meals.length) {
+        return reply.status(404).send('Meals not found!')
+      }
+
+      // get total meals with diet for user
+      const dietMeals = meals.filter((m) => m.isDiet)
+      // get total emals with no diet for user
+      const noDietMeals = meals.filter((m) => !m.isDiet)
+
+      // eslint-disable-next-line
+
+      // calc best seguence meals
+      let bestSequence = 0
+      let currentSequence = 0
+      let tempSequence: any[] = []
+      let bestSequenceMeals: any[] = []
+
+      for (const meal of meals) {
+        if (meal.isDiet) {
+          currentSequence++
+          tempSequence.push(meal)
+
+          if (currentSequence > bestSequence) {
+            bestSequence = currentSequence
+            bestSequenceMeals = [...tempSequence]
+          }
+        } else {
+          currentSequence = 0
+          tempSequence = []
+        }
+      }
+
+      // struct sumary
+      const metrics = {
+        totalMeals: meals.length,
+        dietMeals: {
+          count: dietMeals.length,
+          meals: dietMeals,
+        },
+        noDietMeals: {
+          count: noDietMeals.length,
+          meals: noDietMeals,
+        },
+        bestSequenceDiet: {
+          count: bestSequence,
+          meals: bestSequenceMeals,
+        },
+      }
+
+      return { metrics }
     },
   )
 }
