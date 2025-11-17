@@ -57,7 +57,6 @@ export async function mealsRoutes(app: FastifyInstance) {
     let userID = request.cookies.userId
       // eslint-enable-next-line
 
-      console.log(userID)
       if (!userID) {
         return reply.status(404).send('Session not created')
       }
@@ -83,10 +82,17 @@ export async function mealsRoutes(app: FastifyInstance) {
         id: z.string(),
       })
 
+      // eslint-disable-next-line
+    let userID = request.cookies.userId
+      // eslint-enable-next-line
+
       const { id } = idMealParamsSchema.parse(request.params)
 
       const meal = await knex('meals').where({ id }).first()
 
+      if (userID !== meal.userID) {
+        return reply.status(404).send('User unauthorized')
+      }
       return { meal }
     },
   )

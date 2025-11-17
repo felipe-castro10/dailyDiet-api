@@ -7,7 +7,8 @@
     "test": "echo \"Error: no test specified\" && exit 1",
     "knex": "tsx --no-warnings ./node_modules/knex/bin/cli.js",
     "dev": "tsx watch src/server.ts",
-    "lint": "eslint src --ext .ts --fix"
+    "lint": "eslint src --ext .ts --fix",
+    "teste": "vitest"
   },
   "keywords": [],
   "author": "",
@@ -35,7 +36,7 @@
     "pg": "^8.16.3",
     "sqlite": "^5.1.1",
     "sqlite3": "^5.1.7",
-    "vitest": "^0.28.3",
+    "vitest": "^0.28.5",
     "zod": "^4.1.12"
   }
 }
